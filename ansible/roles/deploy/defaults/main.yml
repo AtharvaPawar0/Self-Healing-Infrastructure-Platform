@@ -1,0 +1,6 @@
+---
+app_image: "atharvapawar24/self-healing-app:1.0.0"
+app_container_name: "self-healing-app"
+app_port: 5000
+app_container_port: 5000
+app_force_restart: false

@@ -1,0 +1,43 @@
+---
+- name: Check and recover application health
+  hosts: aws_ec2
+  become: yes
+
+  tasks:
+    - name: Check application health
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5000/health
+        method: GET
+        status_code: 200
+        return_content: yes
+      register: health_check
+      failed_when: false
+
+    - name: Display current application status
+      ansible.builtin.debug:
+        msg: "Application is healthy on {{ inventory_hostname }}"
+      when: health_check.status | default(0) == 200
+
+    - name: Recover application when unhealthy
+      ansible.builtin.include_role:
+        name: deploy
+      vars:
+        app_force_restart: true
+      when: health_check.status | default(0) != 200
+
+    - name: Verify application after recovery
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5000/health
+        method: GET
+        status_code: 200
+        return_content: yes
+      register: recovery_check
+      retries: 5
+      delay: 5
+      until: recovery_check.status | default(0) == 200
+      when: health_check.status | default(0) != 200
+
+    - name: Display recovery confirmation
+      ansible.builtin.debug:
+        msg: "Recovery successful on {{ inventory_hostname }}"
+      when: health_check.status | default(0) != 200

@@ -1,0 +1,19 @@
+---
+- name: Recover stopped application containers
+  hosts: aws_ec2
+  become: yes
+
+  roles:
+    - deploy
+
+  tasks:
+    - name: Verify application health
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:5000/health"
+        method: GET
+        status_code: 200
+      register: health_check
+
+    - name: Display recovery status
+      ansible.builtin.debug:
+        msg: "Application is healthy on {{ inventory_hostname }}"

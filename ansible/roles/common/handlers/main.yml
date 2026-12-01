@@ -1,0 +1,5 @@
+---
+- name: Restart system
+  ansible.builtin.reboot:
+    msg: "Reboot initiated by Ansible"
+    reboot_timeout: 300

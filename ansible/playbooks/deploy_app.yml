@@ -1,0 +1,7 @@
+---
+- name: Deploy application on EC2 servers
+  hosts: aws_ec2
+  become: yes
+
+  roles:
+    - deploy

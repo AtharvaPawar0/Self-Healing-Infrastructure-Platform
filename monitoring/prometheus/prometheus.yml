@@ -1,0 +1,49 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+
+  - job_name: "node-exporter"
+    ec2_sd_configs:
+      - region: ap-south-1
+        port: 9100
+        refresh_interval: 60s
+        filters:
+          - name: tag:Project
+            values:
+              - self-healing-platform
+          - name: instance-state-name
+            values:
+              - running
+
+    relabel_configs:
+      - source_labels: [__meta_ec2_public_ip]
+        regex: (.+)
+        target_label: __address__
+        replacement: "$1:9100"
+
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: server
+
+  - job_name: "self-healing-app"
+    metrics_path: /metrics
+    ec2_sd_configs:
+      - region: ap-south-1
+        port: 5000
+        refresh_interval: 60s
+        filters:
+          - name: tag:Project
+            values:
+              - self-healing-platform
+          - name: instance-state-name
+            values:
+              - running
+
+    relabel_configs:
+      - source_labels: [__meta_ec2_public_ip]
+        regex: (.+)
+        target_label: __address__
+        replacement: "$1:5000"
+
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: server

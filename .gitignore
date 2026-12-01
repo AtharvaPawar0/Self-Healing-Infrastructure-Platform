@@ -1,0 +1,19 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Recovery logs
+recovery/logs/
+
+# Prometheus backups
+monitoring/prometheus/container-backup.json
+monitoring/prometheus/*.backup
+
+# Local credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Accidental empty file
+/ansible/{

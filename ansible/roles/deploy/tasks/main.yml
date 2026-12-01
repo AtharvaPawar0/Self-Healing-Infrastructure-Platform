@@ -1,0 +1,15 @@
+---
+- name: Pull application image from Docker Hub
+  community.docker.docker_image:
+    name: "{{ app_image }}"
+    source: pull
+
+- name: Run application container
+  community.docker.docker_container:
+    name: "{{ app_container_name }}"
+    image: "{{ app_image }}"
+    state: started
+    restart: "{{ app_force_restart }}"
+    restart_policy: always
+    ports:
+      - "{{ app_port }}:{{ app_container_port }}"
