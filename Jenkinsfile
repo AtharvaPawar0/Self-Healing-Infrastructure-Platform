@@ -7,6 +7,11 @@ pipeline {
 
     parameters {
         booleanParam(
+            name: 'VERIFY_AWS_IDENTITY',
+            defaultValue: false,
+            description: 'Verify AWS credentials without deploying'
+        )
+        booleanParam(
             name: 'DEPLOY_TO_EC2',
             defaultValue: false,
             description: 'Deploy the new image to EC2 servers'
@@ -72,7 +77,7 @@ pipeline {
 
         stage('Verify AWS Identity') {
             when {
-                expression { params.DEPLOY_TO_EC2 }
+                expression { params.VERIFY_AWS_IDENTITY }
             }
             steps {
                 withCredentials([
