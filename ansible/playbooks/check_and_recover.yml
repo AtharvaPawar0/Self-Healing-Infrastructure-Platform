@@ -2,6 +2,8 @@
 - name: Check and recover application health
   hosts: aws_ec2
   become: yes
+  vars:
+    app_container_name: self-healing-app
 
   tasks:
     - name: Check application health
@@ -18,11 +20,25 @@
         msg: "Application is healthy on {{ inventory_hostname }}"
       when: health_check.status | default(0) == 200
 
-    - name: Recover application when unhealthy
+    - name: Inspect existing application container
+      community.docker.docker_container_info:
+        name: "{{ app_container_name }}"
+      register: current_container
+      when: health_check.status | default(0) != 200
+
+    - name: Stop recovery if application container is missing
+      ansible.builtin.fail:
+        msg: "Application container is missing on {{ inventory_hostname }}. Refusing to deploy an older default image."
+      when:
+        - health_check.status | default(0) != 200
+        - not current_container.exists
+
+    - name: Recover application using its currently deployed image
       ansible.builtin.include_role:
         name: deploy
       vars:
         app_force_restart: true
+        app_image: "{{ current_container.container.Config.Image }}"
       when: health_check.status | default(0) != 200
 
     - name: Verify application after recovery
