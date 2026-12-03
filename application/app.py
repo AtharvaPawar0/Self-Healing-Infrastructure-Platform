@@ -19,8 +19,8 @@ def count_requests():
 @app.route("/")
 def home():
     return jsonify({
-        "application": "Self-Healing Platform",
-        "version": APP_VERSION,
+        "Application": "Self-Healing Platform",
+        "Version": APP_VERSION,
         "status": "running"
     })
 
