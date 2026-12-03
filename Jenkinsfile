@@ -70,6 +70,25 @@ pipeline {
             }
         }
 
+        stage('Verify AWS Identity') {
+            when {
+                expression { params.DEPLOY_TO_EC2 }
+            }
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'self-healing-aws-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh '''
+                        aws sts get-caller-identity
+                    '''
+                }
+            }
+        }
+
         stage('Deploy to EC2') {
             when {
                 expression { params.DEPLOY_TO_EC2 }
