@@ -96,7 +96,10 @@ pipeline {
 
         stage('Deploy to EC2') {
             when {
-                expression { params.DEPLOY_TO_EC2 }
+                expression {
+                    params.DEPLOY_TO_EC2 ||
+                    !currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause').isEmpty()
+                }
             }
             steps {
                 withCredentials([
